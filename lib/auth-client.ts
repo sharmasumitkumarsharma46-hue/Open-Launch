@@ -15,7 +15,7 @@ export const {
   oneTap,
   admin,
 } = createAuthClient({
-  baseURL: process.env.BETTER_AUTH_URL!,
+  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_URL || "https://open-launch-git-main-sharmasumitkumarsharma46-2360s-projects.vercel.app",
   trustedOrigins: [
     process.env.NODE_ENV !== "development"
       ? "https://www.open-launch.com"
