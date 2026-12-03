@@ -1,8 +1,5 @@
 import { Resend } from "resend"
 
-// Initialize Resend with API key
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 interface EmailPayload {
   to: string
   subject: string
@@ -10,11 +7,19 @@ interface EmailPayload {
 }
 
 /**
- * Sends an email using Resend
- * @param payload - Email configuration object
- * @returns Promise that resolves when email is sent
+ * Sends an email using Resend when configured.
+ * Email delivery is skipped in deployments without RESEND_API_KEY,
+ * so the application can still build and run without an email provider.
  */
 export async function sendEmail(payload: EmailPayload) {
+  const apiKey = process.env.RESEND_API_KEY
+
+  if (!apiKey) {
+    console.warn("RESEND_API_KEY is not configured; skipping email delivery.")
+    return { success: false, skipped: true, reason: "email_provider_not_configured" }
+  }
+
+  const resend = new Resend(apiKey)
   const { to, subject, html } = payload
 
   try {
