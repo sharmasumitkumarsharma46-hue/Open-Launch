@@ -5,9 +5,6 @@ import { project } from "@/drizzle/db/schema"
 import { eq } from "drizzle-orm"
 import Stripe from "stripe"
 
-// Initialiser le client Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-
 export async function GET(request: Request) {
   try {
     // Récupérer l'ID de session des paramètres de requête
