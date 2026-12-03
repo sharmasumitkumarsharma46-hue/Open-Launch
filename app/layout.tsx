@@ -21,7 +21,7 @@ const fontHeading = FontHeading({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://open-launch-git-main-sharmasumitkumarsharma46-2360s-projects.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://open-launch-git-main-sharmasumitkumarsharma46-2360s-projects.vercel.app")),
   title: "Open Launch - Discover the Best Tech Products",
   description:
     "Open Launch is a platform to discover and upvote the best tech products. Find top products launching daily.",
