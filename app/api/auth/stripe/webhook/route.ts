@@ -6,11 +6,17 @@ import { launchQuota, launchStatus, launchType, project } from "@/drizzle/db/sch
 import { eq, sql } from "drizzle-orm"
 import Stripe from "stripe"
 
-// Initialiser le client Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+// Stripe is optional during the initial website deployment.
+// Configure both environment variables later to enable paid launches.
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null
 
 export async function POST(request: Request) {
+  if (!stripe || !webhookSecret) {
+    return NextResponse.json({ error: "Stripe webhook is not configured" }, { status: 503 })
+  }
+
   try {
     const body = await request.text()
     const signature = request.headers.get("stripe-signature") as string
