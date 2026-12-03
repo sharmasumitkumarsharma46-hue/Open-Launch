@@ -7,7 +7,7 @@ import Stripe from "stripe"
 
 import { sendEmail } from "@/lib/email"
 
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+const stripeClient = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -74,11 +74,15 @@ export const auth = betterAuth({
       : "http://localhost:3000",
   ],
   plugins: [
-    stripe({
-      stripeClient,
-      stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
-      createCustomerOnSignUp: true,
-    }),
+    ...(stripeClient && process.env.STRIPE_WEBHOOK_SECRET
+      ? [
+          stripe({
+            stripeClient,
+            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+            createCustomerOnSignUp: true,
+          }),
+        ]
+      : []),
     captcha({
       provider: "cloudflare-turnstile", // or "google-recaptcha"
       secretKey: process.env.TURNSTILE_SECRET_KEY!,
