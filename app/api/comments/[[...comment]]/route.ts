@@ -165,4 +165,23 @@ export async function PATCH(req: NextRequest, context: any) {
 }
 
 // Export other methods without modification
-export const { GET, DELETE } = commentHandler
+// Normalize the optional catch-all parameter for Fuma Comment's required route context.
+type CommentRouteContext = {
+  params: Promise<{ comment?: string[] }>
+}
+
+function normalizeCommentContext(context: CommentRouteContext) {
+  return context.params.then(({ comment }) => ({ comment: comment ?? [] }))
+}
+
+export async function GET(req: NextRequest, context: CommentRouteContext) {
+  return commentHandler.GET(req, {
+    params: normalizeCommentContext(context),
+  })
+}
+
+export async function DELETE(req: NextRequest, context: CommentRouteContext) {
+  return commentHandler.DELETE(req, {
+    params: normalizeCommentContext(context),
+  })
+}
