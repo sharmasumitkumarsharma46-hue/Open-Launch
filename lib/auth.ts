@@ -10,6 +10,9 @@ import { sendEmail } from "@/lib/email"
 const stripeClient = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null
 
 export const auth = betterAuth({
+  // Temporary deployment defaults: configure real values in Vercel before enabling auth.
+  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_URL || "https://open-launch-git-main-sharmasumitkumarsharma46-2360s-projects.vercel.app",
+  secret: process.env.BETTER_AUTH_SECRET || "temporary-deployment-secret-change-before-auth-use-2026",
   database: drizzleAdapter(db, {
     provider: "pg",
   }),
@@ -59,14 +62,12 @@ export const auth = betterAuth({
     expiresIn: 86400,
   },
   socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-    },
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID as string,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
-    },
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } }
+      : {}),
+    ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+      ? { github: { clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET } }
+      : {}),
   },
   trustedOrigins: [
     process.env.NODE_ENV !== "development"
@@ -83,14 +84,16 @@ export const auth = betterAuth({
           }),
         ]
       : []),
-    captcha({
-      provider: "cloudflare-turnstile", // or "google-recaptcha"
-      secretKey: process.env.TURNSTILE_SECRET_KEY!,
-      endpoints: ["/sign-up/email", "/sign-in/email", "/forget-password"],
-    }),
-    oneTap({
-      clientId: process.env.NEXT_PUBLIC_ONE_TAP_CLIENT_ID!,
-    }),
+    ...(process.env.TURNSTILE_SECRET_KEY
+      ? [captcha({
+          provider: "cloudflare-turnstile",
+          secretKey: process.env.TURNSTILE_SECRET_KEY,
+          endpoints: ["/sign-up/email", "/sign-in/email", "/forget-password"],
+        })]
+      : []),
+    ...(process.env.NEXT_PUBLIC_ONE_TAP_CLIENT_ID
+      ? [oneTap({ clientId: process.env.NEXT_PUBLIC_ONE_TAP_CLIENT_ID })]
+      : []),
     admin({}),
   ],
 })
